@@ -1,0 +1,220 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{tablacnt}%
+  \par\smallskip\noindent\textbf{Tabla \thetablacnt:} #1\par\medskip
+}
+
+\title{\textbf{Normalizaci\'on Multiplicativa en $\mathbb{Z}/81\mathbb{Z}$ y Obstrucci\'on de Exponentes para la Ecuaci\'on Diof\'antica de la Rama SC10}\\[0.4em]
+\large Teorema \#1415 del \'Indice Maestro de MILO (\texttt{MILO.SC10Cruce81.normaliza})}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{28 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del Proyecto MILO sobre cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$), distintos y primitivos con las ocho sumas m\'agicas iguales, demostramos y certificamos formalmente en Lean~4.36.0 + Mathlib el Teorema~\#1415 (\path{MILO.SC10Cruce81.normaliza}), perteneciente a la Secci\'on~8.113 del Nivel~3 ($N_3$, rama SC10 sobre la terna prima $(13, 17, 181)$). El teorema establece que toda soluci\'on entera $(x, h, b, c) \in \mathbb{Z} \times \mathbb{N}^3$ de la ecuaci\'on diof\'antica $x^2 + 181^{4c} = 13^h \cdot 17^{2b}$ se normaliza en el anillo $\mathbb{Z}/81\mathbb{Z}$ mediante el factor cuadrado invertible $(w^c)^2$ con $w = 4^6$, produciendo un elemento $y = x w^c \in \mathbb{Z}/81\mathbb{Z}$ que satisface la identidad uniparam\'etrica $y^2 + 1 = 4^{(4h + 6b + 12c) \bmod 27}$. Como extensi\'on estructural demostramos el orden multiplicativo exacto $27$ de $4 \in (\mathbb{Z}/81\mathbb{Z})^\times$, los logaritmos discretos exactos $13 = 4^4$, $17^2 = 4^6$ y $181^4 = 4^{15}$, el filtro exacto de cuatro clases admisibles $j \in \{0, 3, 12, 21\}$ (que elimina $23/27$ de las clases exponentes y fuerza la obstrucci\'on universal $3 \mid h$), la optimalidad de las cuatro clases con testigos expl\'icitos, la separaci\'on estricta entre el m\'odulo $27$ (seis clases, incluyendo $j \in \{9, 18\}$) y el m\'odulo $81$, y la necesidad de la hip\'otesis diof\'antica. Todo el paquete fue verificado independientemente en SymPy~1.14.0 y certificado en Lean~4.36.0 + Mathlib con $0$~\path{sorry} y axiomas est\'andar.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrados m\'agicos de cuadrados, problema $9/9$, Nivel~3 ($N_3$), rama SC10, normalizaci\'on modular en $\mathbb{Z}/81\mathbb{Z}$, logaritmo discreto, Lean~4.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico de cuadrados $3\times 3$ (problema $9/9$) pregunta si existen nueve enteros estrictamente positivos y distintos cuyos cuadrados $+z^2 > 0$ ($z \in \mathbb{Z}_{>0}$) conforman una matriz $3\times 3$ primitiva cuyas ocho sumas (tres filas, tres columnas y dos diagonales) coinciden con $3E$, siendo $E = L^2$ el centro cuadrado. Entre las referencias cl\'asicas y contempor\'aneas de referencia figuran Bremner~\cite{bremner1999}, Cain~\cite{cain2022}, Rome--Yamagishi~\cite{romeyamagishi2023} y Auel--Singer~\cite{auelsinger2024}.
+
+En la arquitectura del Proyecto MILO, tras el cierre incondicional de los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$), el Nivel~3 ($N_3$, centros triprimos $L = p^a q^b r^c$) organiza el an\'alisis en bloques y subcasos aritm\'eticos sobre ecuaciones diof\'anticas de norma gaussiana. En la rama SC10, asociada a la terna de primos $1 \pmod 4$ dada por $(13, 17, 181)$, la reducci\'on de las parejas sim\'etricas y las valoraciones conduce a la ecuaci\'on exponencial entera
+\begin{equation}\label{eq:sc10}
+  x^2 + 181^{4c} = 13^h \cdot 17^{2b}, \qquad x \in \mathbb{Z},\quad h, b, c \in \mathbb{N}.
+\end{equation}
+Evaluar directamente~\eqref{eq:sc10} m\'odulo potencias de $3$ parece depender de tres exponentes independientes $(h, b, c)$. La aportaci\'on estructural del Teorema~\#1415 consiste en proyectar~\eqref{eq:sc10} al anillo $\mathbb{Z}/81\mathbb{Z}$, identificar que las tres bases relevantes $13$, $17^2$ y $181^4$ pertenecen al subgrupo c\'iclico de orden $27$ generado por $4 \in (\mathbb{Z}/81\mathbb{Z})^\times$, y cancelar la dependencia exponencial de $181^{4c}$ multiplicando por un cuadrado invertible $(w^c)^2$.
+
+\medskip
+\noindent\textbf{Enunciado formal (Teorema \#1415, \path{MILO.SC10Cruce81.normaliza}).}
+\emph{Para todo entero $x \in \mathbb{Z}$ y todos los naturales $h, b, c \in \mathbb{N}$, si se satisface la ecuaci\'on entera}
+\[
+  x^2 + 181^{4c} = 13^h \cdot 17^{2b},
+\]
+\emph{entonces existe un elemento $y \in \mathbb{Z}/81\mathbb{Z}$ (expl\'icitamente $y = \bar{x} \cdot (4^6)^c$) tal que}
+\[
+  y^2 + 1 = 4^{(4h + 6b + 12c) \bmod 27} \quad \text{en } \mathbb{Z}/81\mathbb{Z}.
+\]
+
+\medskip
+\noindent\textbf{Extensi\'on estructural (Motores 1--4 y Teorema Maestro).}
+Junto al extracto puro del Teorema~\#1415, certificamos formalmente cuatro motores que determinan el alcance exacto de esta normalizaci\'on:
+\begin{enumerate}
+  \item \textbf{Motor~1 (\path{orden_exacto_cuatro_y_logaritmos_81_1415}):} orden multiplicativo exacto $27$ de $4 \in (\mathbb{Z}/81\mathbb{Z})^\times$ y logaritmos discretos exactos $13 = 4^4$, $17^2 = 4^6$, $181^4 = 4^{15}$ y $181^4 \cdot (4^6)^2 = 1$ en $\mathbb{Z}/81\mathbb{Z}$.
+  \item \textbf{Motor~2 (\path{filtro_exponente_mod27_y_obstruccion_mod3_1415}):} clasificaci\'on exhaustiva de los $27$ residuos del exponente $j = (4h + 6b + 12c) \bmod 27$, demostrando que necesariamente $j \in \{0, 3, 12, 21\}$ y, como corolario inmediato, la obstrucci\'on universal $3 \mid h$.
+  \item \textbf{Motor~3 (\path{optimalidad_cuatro_clases_y_salto_mod27_mod81_1415}):} realizabilidad de las cuatro clases admisibles mediante los testigos $y \in \{0, 12, 3, 6\}$ en $\mathbb{Z}/81\mathbb{Z}$, y separaci\'on estricta respecto a $\mathbb{Z}/27\mathbb{Z}$, donde $j = 9$ y $j = 18$ admiten soluci\'on m\'odulo $27$ pero quedan excluidos m\'odulo $81$.
+  \item \textbf{Motor~4 (\path{necesidad_hipotesis_y_testigo_negativo_1415}):} demostraci\'on de que la hip\'otesis diof\'antica~\eqref{eq:sc10} es indispensable, exhibiendo que $(h, b, c) = (1, 0, 0)$ induce $j = 4$, sin soluci\'on en $\mathbb{Z}/81\mathbb{Z}$ ni soluci\'on entera $x^2 + 1 = 13$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema~\#1415 y sus cuatro motores cierran incondicionalmente la normalizaci\'on uniparam\'etrica en $\mathbb{Z}/81\mathbb{Z}$ de la ecuaci\'on~\eqref{eq:sc10} en la rama SC10, reduciendo el espacio de exponentes de $27$ a exactamente $4$ clases admisibles e imponiendo $3 \mid h$. Este resultado \textbf{no} constituye por s\'i solo el cierre completo de la rama SC10 (que combina adem\'as los filtros m\'odulo $19$ y $37$ y el an\'alisis de los $48$ levantamientos sobrevivientes), ni el cierre global de $N_3$, ni resuelve el problema general $9/9$ para centros con $\omega(E) \ge 4$.
+
+\section{Estructura del subgrupo de orden $27$ en $(\mathbb{Z}/81\mathbb{Z})^\times$ y reducci\'on normalizada}
+
+El grupo de unidades $(\mathbb{Z}/81\mathbb{Z})^\times$ es c\'iclico de orden $\varphi(81) = 54 = 2 \cdot 27$. En particular, el subgrupo de cuadrados $S_{81} = \{u^2 : u \in (\mathbb{Z}/81\mathbb{Z})^\times\}$ es el \'unico subgrupo de orden $27$, y est\'a generado por $4 = 2^2$:
+\begin{align*}
+  4^3 &= 64 \not\equiv 1 \pmod{81}, \\
+  4^9 &\equiv 64^3 = 262\,144 = 3236 \cdot 81 + 28 \equiv 28 \not\equiv 1 \pmod{81}, \\
+  4^{27} &\equiv 28^3 = 21\,952 = 271 \cdot 81 + 1 \equiv 1 \pmod{81}.
+\end{align*}
+Como los \'unicos divisores propios maximales de $27 = 3^3$ dividen a $9$, la condici\'on $4^{27} = 1$ junto con $4^9 \neq 1$ certifica que $\operatorname{ord}_{81}(4) = 27$. En consecuencia, para todo natural $n \in \mathbb{N}$ rige el lema de reducci\'on peri\'odica (\path{periodo}):
+\[
+  4^n = 4^{27 \lfloor n/27 \rfloor + (n \bmod 27)} = (4^{27})^{\lfloor n/27 \rfloor} \cdot 4^{n \bmod 27} = 4^{n \bmod 27} \quad \text{en } \mathbb{Z}/81\mathbb{Z}.
+\]
+
+Los tres factores primos que intervienen en~\eqref{eq:sc10} satisfacen las congruencias exactas m\'odulo $81$:
+\begin{align*}
+  13 &\equiv 256 = 3 \cdot 81 + 13 = 4^4 \pmod{81}, \\
+  17^2 &= 289 = 3 \cdot 81 + 46 \equiv 4096 = 50 \cdot 81 + 46 = 4^6 \pmod{81}, \\
+  181 &= 2 \cdot 81 + 19 \implies 181^4 \equiv 19^4 = 130\,321 = 1608 \cdot 81 + 73 \equiv 4^{15} \pmod{81}.
+\end{align*}
+La clave constructiva de la normalizaci\'on reside en que el exponente $15$ de $181^4$ satisface $15 + 12 = 27$, siendo $12 = 2 \cdot 6$ par. Por tanto, el inverso multiplicativo de $181^4$ en $\mathbb{Z}/81\mathbb{Z}$ es un \textbf{cuadrado perfecto} expl\'icito:
+\[
+  w := 4^6 \equiv 46 \pmod{81}, \qquad w^2 = 4^{12} \equiv 10 \pmod{81},
+\]
+\[
+  181^4 \cdot w^2 \equiv 73 \cdot 10 = 730 = 9 \cdot 81 + 1 \equiv 1 \pmod{81}.
+\]
+Elevando a la potencia $c$ y usando conmutatividad en $\mathbb{Z}/81\mathbb{Z}$, se obtiene $181^{4c} \cdot (w^c)^2 = (181^4 \cdot w^2)^c = 1^c = 1$.
+
+Al aplicar el homomorfismo can\'onico $\pi_{81} : \mathbb{Z} \to \mathbb{Z}/81\mathbb{Z}$ a~\eqref{eq:sc10}, multiplicar ambos miembros por $(w^c)^2$ y definir $y := \pi_{81}(x) \cdot w^c$, resulta:
+\begin{align*}
+  y^2 + 1 &= \pi_{81}(x)^2 (w^c)^2 + 181^{4c} (w^c)^2 \\
+          &= \bigl(\pi_{81}(x)^2 + 181^{4c}\bigr) (w^c)^2 \\
+          &= 13^h \cdot (17^2)^b \cdot (w^2)^c \\
+          &= (4^4)^h \cdot (4^6)^b \cdot (4^{12})^c = 4^{4h + 6b + 12c} = 4^{(4h + 6b + 12c) \bmod 27}.
+\end{align*}
+De este modo, la dependencia respecto a la terna arbitraria $(h, b, c) \in \mathbb{N}^3$ colapsa exactamente a un \'unico \'indice $j = (4h + 6b + 12c) \bmod 27 \in \{0, 1, \dots, 26\}$.
+
+\section{Filtro exacto m\'odulo $81$, obstrucci\'on $3 \mid h$ y contraste con m\'odulo $27$}
+
+Para determinar qu\'e valores de $j \in \{0, \dots, 26\}$ admiten soluci\'on $y^2 + 1 = 4^j$ en $\mathbb{Z}/81\mathbb{Z}$, observamos primero la proyecci\'on m\'odulo $3$: como $4 \equiv 1 \pmod 3$, se requiere $y^2 + 1 \equiv 1 \pmod 3$, es decir $y^2 \equiv 0 \pmod 3$, lo que fuerza $3 \mid y$. Escribiendo $y = 3 u$, queda $9 u^2 + 1 \equiv 4^j \pmod{81}$, luego $4^j \equiv 1 \pmod 9$. Puesto que $\operatorname{ord}_9(4) = 3$ ($4^1 = 4$, $4^2 = 16 \equiv 7$, $4^3 = 64 \equiv 1 \pmod 9$), esto exige inmediatamente
+\[
+  3 \mid j.
+\]
+Como $j \equiv 4h + 6b + 12c \equiv h \pmod 3$, se deduce de manera incondicional la \textbf{obstrucci\'on universal $3 \mid h$} (certificada en el Motor~2).
+
+Si ahora descendemos un nivel m\'as y escribimos $j = 3 k$ ($k \in \{0, \dots, 8\}$), la condici\'on $9 u^2 \equiv 4^{3k} - 1 \pmod{81}$ equivale, dividiendo por $9$, a que $(4^{3k} - 1)/9 \bmod 9$ sea un cuadrado m\'odulo $9$, es decir, pertenezca a $\{0, 1, 4, 7\} \pmod 9$. En $\mathbb{Z}/27\mathbb{Z}$, en cambio, solo se exige que $(4^{3k} - 1)/9 \bmod 3$ sea un cuadrado m\'odulo $3$, es decir, pertenezca a $\{0, 1\} \pmod 3$. La Tabla~1 recoge los nueve m\'ultiplos $j = 3k$ con su evaluaci\'on exacta en ambos m\'odulos, verificada en SymPy~1.14.0 y en Lean~4.36.0.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|l|c|l|}
+\hline
+$j$ & $4^j\bmod 81$ & $q_j\bmod 9$ & Soluciones en $\mathbb{Z}/81\mathbb{Z}$ & $4^j\bmod 27$ & Soluciones en $\mathbb{Z}/27\mathbb{Z}$ \\
+\hline
+$0$  & $1$  & $0$ (cuad.) & $9$: $0, 9, 18, \dots, 72$ & $1$  & $3$: $0, 9, 18$ \\
+$3$  & $64$ & $7$ (cuad.) & $6$: $12, 15, 39, 42, 66, 69$ & $10$ & $6$: $3, 6, 12, 15, 21, 24$ \\
+$6$  & $46$ & $5$ (no) & $0$ (excluido) & $19$ & $0$ (excluido) \\
+$9$  & $28$ & $3$ (no) & $0$ (\textbf{salto $\bmod\,81$}) & $1$  & $3$: $0, 9, 18$ \\
+$12$ & $10$ & $1$ (cuad.) & $6$: $3, 24, 30, 51, 57, 78$ & $10$ & $6$: $3, 6, 12, 15, 21, 24$ \\
+$15$ & $73$ & $8$ (no) & $0$ (excluido) & $19$ & $0$ (excluido) \\
+$18$ & $55$ & $6$ (no) & $0$ (\textbf{salto $\bmod\,81$}) & $1$  & $3$: $0, 9, 18$ \\
+$21$ & $37$ & $4$ (cuad.) & $6$: $6, 21, 33, 48, 60, 75$ & $10$ & $6$: $3, 6, 12, 15, 21, 24$ \\
+$24$ & $19$ & $2$ (no) & $0$ (excluido) & $19$ & $0$ (excluido) \\
+\hline
+\end{tabular}
+\tablacaption{Clasificaci\'on exacta de los nueve m\'ultiplos $j = 3k$ (con $q_j = (4^j - 1)/9$) en $\mathbb{Z}/81\mathbb{Z}$ frente a $\mathbb{Z}/27\mathbb{Z}$. Los otros $18$ valores de $j$ con $3 \nmid j$ fallan ya m\'odulo $9$.}
+\end{center}
+
+La tabla pone de manifiesto el mecanismo exacto del \textbf{salto de m\'odulo $27$ a m\'odulo $81$}: mientras que en $\mathbb{Z}/27\mathbb{Z}$ sobreviven seis clases ($j \in \{0, 3, 9, 12, 18, 21\}$), el levantamiento a $\mathbb{Z}/81\mathbb{Z}$ detecta que $28 - 1 = 27 = 3 \cdot 9$ y $55 - 1 = 54 = 6 \cdot 9$ tienen valoraci\'on $3$-\'adica impar ($v_3 = 3$) y no pueden igualar ning\'un cuadrado $y^2$ m\'odulo $81$. En consecuencia, $j = 9$ y $j = 18$ quedan eliminados de forma absoluta, dejando exactamente cuatro clases \'optimas $\{0, 3, 12, 21\}$.
+
+En el cruce global con los m\'odulos $19$ y $37$ ejecutado en \path{PRUEBAS/verificar_SC10Cruce81_8_113.py} sobre el dominio de origen $h \in \{3, 7, \dots, 35\}$, $b \in \{0, 2, \dots, 16\}$ con $3 \nmid b$, $c \in \{0, \dots, 8\}$, las $126$ clases compatibles con $(19, 37)$ se reparten al levantar $H \in \{h, h + 36, h + 72\}$ (378 levantamientos totales) del siguiente modo:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{|c|c|c|c|}
+\hline
+Compatible $\bmod\,27$ & Levantamientos v\'alidos $\bmod\,81$ & Clases de origen & Total levantamientos \\
+\hline
+No (\path{False}) & $0$ de $3$ & $102$ & $0$ \\
+S\'i (\path{True}) & $1$ de $3$ & $12$ & $12$ \\
+S\'i (\path{True}) & $3$ de $3$ & $12$ & $36$ \\
+\hline
+\textbf{Total} & --- & \textbf{126} & \textbf{48 de 378} \\
+\hline
+\end{tabular}
+\tablacaption{Distribuci\'on exacta de los $378$ levantamientos m\'odulo $81$ de las $126$ clases de origen compatibles con $(19, 37)$ en la rama SC10 (verificaci\'on exacta en SymPy~1.14.0).}
+\end{center}
+
+En los $12$ casos que pasan $\bmod\,27$ con $j \equiv 0 \pmod 9$, los tres levantamientos $H, H+36, H+72$ recorren $\{0, 9, 18\} \pmod{27}$, de los cuales exactamente uno ($j = 0$) sobrevive en $\mathbb{Z}/81\mathbb{Z}$, descartando $2/3$ de esa subrama sin necesidad de b\'usqueda.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La verificaci\'on formal autocontenida del Teorema~\#1415 se organiza en dos m\'odulos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+\begin{itemize}
+  \item Extracto puro: \path{Teorema1415NormalizaSC10Mod81.lean}.
+  \item M\'odulo verificado: \path{Teorema1415NormalizaSC10Mod81Verificado.lean}.
+\end{itemize}
+La Tabla~3 resume todas las declaraciones certificadas y los axiomas exactos reportados por \path{#print axioms}.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|p{5.5cm}|p{5.6cm}|p{3.6cm}|}
+\hline
+\textbf{Declaraci\'on Lean 4} & \textbf{Contenido matem\'atico certificado} & \textbf{Axiomas} \\
+\hline
+\path{normaliza} (\#1415) & Normalizaci\'on $y^2 + 1 = 4^{(4h+6b+12c) \bmod 27}$ en $\mathbb{Z}/81\mathbb{Z}$. & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{orden_exacto_cuatro_y_logaritmos_81_1415} & Orden $27$ de $4 \in (\mathbb{Z}/81\mathbb{Z})^\times$ y logaritmos $13 = 4^4$, $17^2 = 4^6$, $181^4 = 4^{15}$. & \path{propext}, \path{Quot.sound} \\
+\hline
+\path{filtro_exponente_mod27_y_obstruccion_mod3_1415} & Filtro $j \in \{0, 3, 12, 21\}$ y obstrucci\'on universal $3 \mid h$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{optimalidad_cuatro_clases_y_salto_mod27_mod81_1415} & Testigos $y \in \{0, 12, 3, 6\}$ y exclusi\'on de $j \in \{9, 18\}$ en $\mathbb{Z}/81\mathbb{Z}$ frente a $\mathbb{Z}/27\mathbb{Z}$. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{necesidad_hipotesis_y_testigo_negativo_1415} & Inexistencia de soluci\'on para $(1, 0, 0)$ ($j = 4$) y necesidad de \path{eqn}. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\path{teorema_1415_maestro_normaliza_SC10_mod81} & Teorema Maestro que unifica \path{normaliza} y los cuatro motores estructurales. & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Correspondencia entre las declaraciones formales en Lean~4.36.0 + Mathlib, su contenido matem\'atico y los axiomas reportados por \path{#print axioms}.}
+\end{center}
+
+Ambos m\'odulos compilaron con \path{EXIT_CODE = 0}, $0$ errores, $0$~\path{sorry}, $0$~\path{sorryAx}, sin \path{native_decide}, y exclusivamente sobre axiomas est\'andar del n\'ucleo de Lean~4 (\path{propext}, \path{Classical.choice}, \path{Quot.sound}).
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999}
+A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+
+\bibitem{cain2022}
+J.~Cain, \emph{Visualizing the magic square of squares problem}, Notas de investigaci\'on sobre progresiones aritm\'eticas de cuadrados (2022).
+
+\bibitem{romeyamagishi2023}
+N.~Rome y S.~Yamagishi, \emph{On the existence of magic squares of squares}, arXiv:2309.04885 (2023).
+
+\bibitem{auelsinger2024}
+A.~Auel y J.~Singer, \emph{Algebraic geometry of $3\times 3$ magic squares of squares}, Notas de geometr\'ia aritm\'etica sobre superficies K3 (2024).
+
+\bibitem{milo_fuente}
+G.~A.~Rojas Avil\'es, \emph{Fuente formal en MILO}: \path{FORMAL_N3/SC10Cruce81_8_113.lean} (l\'ineas 1--47, Secci\'on 8.113) y \path{PRUEBAS/verificar_SC10Cruce81_8_113.py}, Proyecto MILO (2026).
+
+\bibitem{milo_demo}
+G.~A.~Rojas Avil\'es, \emph{Demostraci\'on Completa del Teorema \#1415 de MILO (\path{normaliza})}, documento t\'ecnico adjunto \path{Demostracion_Completa_Teorema_1415.pdf} (2026).
+\end{thebibliography}
+
+\end{document}

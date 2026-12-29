@@ -1,0 +1,27 @@
+﻿Teorema #1415 de MILO (normaliza) — Registro crudo de verificacion Lean 4.36.0 + Mathlib
+Fecha local: 2026-12-28 (Honda, Tolima, Colombia)
+LEAN_ACTIVOS: 0
+LEAN_NUM_THREADS: 1
+=== Modulo 1: Teorema1415NormalizaSC10Mod81.lean ===
+EXIT_CODE_1: 0
+f:\DEMOSTRACION\LOGROS_MATEMATICOS\122_Teorema_1415_Normaliza_SC10_Mod81\Teorema1415NormalizaSC10Mod81.lean:46:14: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+f:\DEMOSTRACION\LOGROS_MATEMATICOS\122_Teorema_1415_Normaliza_SC10_Mod81\Teorema1415NormalizaSC10Mod81.lean:46:14: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'MILO.SC10Cruce81.normaliza' depends on axioms: [propext, Quot.sound]
+=== Modulo 2: Teorema1415NormalizaSC10Mod81Verificado.lean ===
+EXIT_CODE_2: 0
+'MILO.SC10Cruce81.normaliza' depends on axioms: [propext, Quot.sound]
+'MILO.SC10Cruce81.orden_exacto_cuatro_y_logaritmos_81_1415' depends on axioms: [propext, Quot.sound]
+'MILO.SC10Cruce81.filtro_exponente_mod27_y_obstruccion_mod3_1415' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.SC10Cruce81.optimalidad_cuatro_clases_y_salto_mod27_mod81_1415' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.SC10Cruce81.necesidad_hipotesis_y_testigo_negativo_1415' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.SC10Cruce81.teorema_1415_maestro_normaliza_SC10_mod81' depends on axioms: [propext, Classical.choice, Quot.sound]
